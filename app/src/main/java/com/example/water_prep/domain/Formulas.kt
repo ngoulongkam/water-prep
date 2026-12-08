@@ -1,4 +1,4 @@
-package com.example.water_prep.logic
+package com.example.water_prep.domain
 
 /** All calculation constants in one place. Ported from the original app. */
 object Formulas {

@@ -1,4 +1,4 @@
-package com.example.water_prep.ui
+package com.example.water_prep.ui.main
 
 import android.Manifest
 import android.os.Build
@@ -22,7 +22,6 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -30,27 +29,64 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import com.example.water_prep.logic.WaterPrepResult
-import com.example.water_prep.logic.format2
-import com.example.water_prep.reminder.Reminder
-import com.example.water_prep.reminder.ReminderScheduler
+import androidx.hilt.navigation.compose.hiltViewModel
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.example.water_prep.domain.ReminderSchedule
+import com.example.water_prep.domain.model.Reminder
+import com.example.water_prep.domain.model.WaterPrepResult
+import com.example.water_prep.ui.theme.WaterprepTheme
+import com.example.water_prep.util.format2
 import java.time.Instant
 import java.time.format.DateTimeFormatter
 import java.util.Locale
 
 private val reminderFormat: DateTimeFormatter =
-    DateTimeFormatter.ofPattern("EEE d MMM, HH:mm", Locale.UK).withZone(ReminderScheduler.LONDON)
+    DateTimeFormatter.ofPattern("EEE d MMM, HH:mm", Locale.UK).withZone(ReminderSchedule.LONDON)
 
+/** Connects the ViewModel to the stateless [MainScreen] and owns the permission prompt. */
 @Composable
-fun MainScreen(vm: MainViewModel, modifier: Modifier = Modifier) {
-    val reminders by vm.reminders.collectAsState()
-    var confirmClear by remember { mutableStateOf(false) }
-    val focusManager = LocalFocusManager.current
+fun MainRoute(modifier: Modifier = Modifier, viewModel: MainViewModel = hiltViewModel()) {
+    val state by viewModel.uiState.collectAsStateWithLifecycle()
 
     val permissionLauncher = rememberLauncherForActivityResult(
         ActivityResultContracts.RequestPermission(),
-    ) { granted -> if (granted) vm.scheduleReminders() else vm.onNotificationPermissionDenied() }
+    ) { granted ->
+        if (granted) viewModel.scheduleReminders() else viewModel.onNotificationPermissionDenied()
+    }
+
+    MainScreen(
+        state = state,
+        onWidthChange = viewModel::onWidthChange,
+        onLengthChange = viewModel::onLengthChange,
+        onHeightChange = viewModel::onHeightChange,
+        onCalculate = viewModel::calculate,
+        onRemindClick = {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                permissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
+            } else {
+                viewModel.scheduleReminders()
+            }
+        },
+        onClearReminders = viewModel::clearReminders,
+        modifier = modifier,
+    )
+}
+
+@Composable
+fun MainScreen(
+    state: MainUiState,
+    onWidthChange: (String) -> Unit,
+    onLengthChange: (String) -> Unit,
+    onHeightChange: (String) -> Unit,
+    onCalculate: () -> Unit,
+    onRemindClick: () -> Unit,
+    onClearReminders: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    var confirmClear by remember { mutableStateOf(false) }
+    val focusManager = LocalFocusManager.current
 
     Column(
         modifier = modifier.verticalScroll(rememberScrollState()).padding(16.dp),
@@ -58,40 +94,34 @@ fun MainScreen(vm: MainViewModel, modifier: Modifier = Modifier) {
     ) {
         Text("Water Prep", style = MaterialTheme.typography.headlineMedium)
 
-        NumberField("Width (cm)", "33 cm", vm.width, vm::onWidthChange)
-        NumberField("Length (cm)", "48 cm", vm.length, vm::onLengthChange)
-        NumberField("Height (cm)", "8 cm", vm.height, vm::onHeightChange)
-        vm.error?.let { Text(it, color = MaterialTheme.colorScheme.error) }
+        NumberField("Width (cm)", "33 cm", state.width, onWidthChange)
+        NumberField("Length (cm)", "48 cm", state.length, onLengthChange)
+        NumberField("Height (cm)", "8 cm", state.height, onHeightChange)
+        state.error?.let { Text(it, color = MaterialTheme.colorScheme.error) }
         Button(
             onClick = {
                 focusManager.clearFocus() // dismisses the keyboard
-                vm.calculate()
+                onCalculate()
             },
             modifier = Modifier.fillMaxWidth(),
         ) { Text("Calculate") }
 
-        vm.result?.let { r ->
+        state.result?.let { r ->
             ResultsCard(r)
-            if (!vm.resultIsCurrent) {
+            if (!state.resultIsCurrent) {
                 Text(
                     "Press Calculate to update the results before setting reminders.",
                     style = MaterialTheme.typography.bodyMedium,
                 )
             } else Button(
-                onClick = {
-                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-                        permissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
-                    } else {
-                        vm.scheduleReminders()
-                    }
-                },
+                onClick = onRemindClick,
                 modifier = Modifier.fillMaxWidth(),
             ) { Text("I've added Day 1 – remind me") }
-            vm.reminderMessage?.let { Text(it, color = MaterialTheme.colorScheme.error) }
+            state.reminderMessage?.let { Text(it, color = MaterialTheme.colorScheme.error) }
         }
 
         HorizontalDivider()
-        RemindersSection(reminders, onClear = { confirmClear = true })
+        RemindersSection(state.reminders, onClear = { confirmClear = true })
     }
 
     if (confirmClear) {
@@ -100,7 +130,7 @@ fun MainScreen(vm: MainViewModel, modifier: Modifier = Modifier) {
             title = { Text("Clear all reminders?") },
             text = { Text("The scheduled Day 2 and Day 3 reminders will be cancelled.") },
             confirmButton = {
-                TextButton(onClick = { vm.clearReminders(); confirmClear = false }) { Text("Clear") }
+                TextButton(onClick = { onClearReminders(); confirmClear = false }) { Text("Clear") }
             },
             dismissButton = { TextButton(onClick = { confirmClear = false }) { Text("Keep") } },
         )
@@ -158,5 +188,17 @@ private fun RemindersSection(reminders: List<Reminder>, onClear: () -> Unit) {
         OutlinedButton(onClick = onClear, modifier = Modifier.fillMaxWidth()) {
             Text("Clear all reminders")
         }
+    }
+}
+
+@Preview(showBackground = true)
+@Composable
+private fun MainScreenPreview() {
+    WaterprepTheme {
+        MainScreen(
+            state = MainUiState(width = "33", length = "48", height = "8"),
+            onWidthChange = {}, onLengthChange = {}, onHeightChange = {},
+            onCalculate = {}, onRemindClick = {}, onClearReminders = {},
+        )
     }
 }

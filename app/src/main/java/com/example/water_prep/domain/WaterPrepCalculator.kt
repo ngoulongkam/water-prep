@@ -1,19 +1,14 @@
-package com.example.water_prep.logic
+package com.example.water_prep.domain
 
-data class WaterPrepResult(
-    val gallons: Double,
-    val litres: Double,
-    val dayOneMl: Double,
-    val dayTwoMl: Double,
-    val dayThreeMl: Double,
-    val conditionerMl: Double,
-)
+import com.example.water_prep.domain.model.TankDimensions
+import com.example.water_prep.domain.model.WaterPrepResult
+import javax.inject.Inject
 
-object WaterPrepCalculator {
-    fun calculate(widthCm: Int, lengthCm: Int, heightCm: Int): WaterPrepResult {
-        val cubicFt = (widthCm / Formulas.CM_PER_FOOT) *
-            (lengthCm / Formulas.CM_PER_FOOT) *
-            (heightCm / Formulas.CM_PER_FOOT)
+class WaterPrepCalculator @Inject constructor() {
+    fun calculate(dimensions: TankDimensions): WaterPrepResult {
+        val cubicFt = (dimensions.widthCm / Formulas.CM_PER_FOOT) *
+            (dimensions.lengthCm / Formulas.CM_PER_FOOT) *
+            (dimensions.heightCm / Formulas.CM_PER_FOOT)
         val gallons = cubicFt * Formulas.GALLONS_PER_CUBIC_FOOT
         val litres = gallons * Formulas.LITRES_PER_GALLON
         val units = litres / Formulas.LITRES_PER_ENHANCER_UNIT
@@ -27,5 +22,3 @@ object WaterPrepCalculator {
         )
     }
 }
-
-fun Double.format2(): String = String.format(java.util.Locale.UK, "%.2f", this)

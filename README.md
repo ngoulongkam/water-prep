@@ -31,14 +31,28 @@ Enhancer Day 3 = litres / 40 * 10 ml
 Conditioner    = litres * 0.125 ml   (5 ml per 40 litres)
 ```
 
-All the constants live in `app/src/main/java/com/example/water_prep/logic/Formulas.kt`.
+All the constants live in `app/src/main/java/com/example/water_prep/domain/Formulas.kt`.
 
 ## Tech
 
 - Kotlin and Jetpack Compose (Material 3)
+- MVVM with Hilt for dependency injection (see below)
 - WorkManager for the scheduled reminders
 - SharedPreferences for the saved calculation and reminder list
 - Min Android version: 12 (API 31)
+
+## Architecture
+
+MVVM with a repository layer:
+
+```
+ui/main     MainScreen (stateless Compose) + MainViewModel + MainUiState
+domain      pure Kotlin: models, WaterPrepCalculator, repository interfaces
+data        repository implementations, SharedPreferences storage, WorkManager worker, notifications
+di          Hilt modules
+```
+
+The ViewModel exposes a single immutable `StateFlow<MainUiState>`, depends only on the domain repository interfaces and has no Android `Context`, so it is unit tested with fake repositories.
 
 ## Build and run
 
