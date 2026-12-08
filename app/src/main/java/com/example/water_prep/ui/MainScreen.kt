@@ -50,7 +50,7 @@ fun MainScreen(vm: MainViewModel, modifier: Modifier = Modifier) {
 
     val permissionLauncher = rememberLauncherForActivityResult(
         ActivityResultContracts.RequestPermission(),
-    ) { vm.scheduleReminders() } // schedule either way; notifications just won't show if denied
+    ) { granted -> if (granted) vm.scheduleReminders() else vm.onNotificationPermissionDenied() }
 
     Column(
         modifier = modifier.verticalScroll(rememberScrollState()).padding(16.dp),
@@ -72,7 +72,12 @@ fun MainScreen(vm: MainViewModel, modifier: Modifier = Modifier) {
 
         vm.result?.let { r ->
             ResultsCard(r)
-            Button(
+            if (!vm.resultIsCurrent) {
+                Text(
+                    "Press Calculate to update the results before setting reminders.",
+                    style = MaterialTheme.typography.bodyMedium,
+                )
+            } else Button(
                 onClick = {
                     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
                         permissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
@@ -82,6 +87,7 @@ fun MainScreen(vm: MainViewModel, modifier: Modifier = Modifier) {
                 },
                 modifier = Modifier.fillMaxWidth(),
             ) { Text("I've added Day 1 – remind me") }
+            vm.reminderMessage?.let { Text(it, color = MaterialTheme.colorScheme.error) }
         }
 
         HorizontalDivider()

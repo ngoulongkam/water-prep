@@ -28,6 +28,16 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         private set
     var error by mutableStateOf<String?>(null)
         private set
+    var reminderMessage by mutableStateOf<String?>(null)
+        private set
+
+    /** The inputs the current [result] was calculated from. */
+    private var calculatedFor by mutableStateOf<Triple<Int, Int, Int>?>(null)
+
+    /** True only while the fields still match the displayed result. */
+    val resultIsCurrent: Boolean
+        get() = result != null && calculatedFor ==
+            Triple(width.toIntOrNull(), length.toIntOrNull(), height.toIntOrNull())
 
     val reminders: StateFlow<List<Reminder>> = reminderStore.reminders
 
@@ -37,6 +47,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
             length = it.lengthCm.toString()
             height = it.heightCm.toString()
             result = it.result
+            calculatedFor = Triple(it.widthCm, it.lengthCm, it.heightCm)
         }
         reminderStore.pruneExpired(System.currentTimeMillis())
     }
@@ -56,11 +67,21 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         error = null
         val r = WaterPrepCalculator.calculate(w, l, h)
         result = r
+        calculatedFor = Triple(w, l, h)
         submissionStore.save(LastSubmission(w, l, h, r))
     }
 
     fun scheduleReminders() {
-        result?.let { ReminderScheduler.schedule(getApplication(), it) }
+        if (!resultIsCurrent) return
+        result?.let {
+            ReminderScheduler.schedule(getApplication(), it)
+            reminderMessage = null
+        }
+    }
+
+    fun onNotificationPermissionDenied() {
+        reminderMessage = "Notifications are blocked, so no reminders were set. " +
+            "Allow notifications for Water Prep in Android settings, then try again."
     }
 
     fun clearReminders() = ReminderScheduler.clearAll(getApplication())
