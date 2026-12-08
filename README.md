@@ -1,0 +1,57 @@
+# Water Prep
+
+A small Android app that works out how much **Biological Enhancer** and **Water Conditioner** to add to a water tank when preparing it for our turtles.
+
+This is a personal project for my own offline use. It was built with [Claude Code](https://claude.com/claude-code), working through the features one at a time, so it is not intended as a polished or published app.
+
+## What it does
+
+1. **Calculates the water volume.** Enter the tank's width, length and height in centimetres. The app shows the amount of water in gallons and litres.
+2. **Calculates the doses.** From the volume it works out:
+   - Biological Enhancer for Day 1, Day 2 and Day 3
+   - Water Conditioner
+3. **Reminds me to dose.** After adding the Day 1 dose, one tap schedules notifications for Day 2 and Day 3 at 8pm UK time (Europe/London, including daylight saving).
+4. **Shows and clears reminders.** A "Scheduled reminders" section lists what is coming up, with a button to clear them all.
+5. **Remembers the last calculation.** The last inputs and results are saved on the device and shown again the next time the app is opened.
+
+Everything works offline. No account, no internet access and no data leaves the phone.
+
+## The maths
+
+Ported from my earlier version of this app:
+
+```
+cubic feet  = (width / 30.48) * (length / 30.48) * (height / 30.48)
+gallons     = cubic feet * 7.47
+litres      = gallons * 4.54609
+
+Enhancer Day 1 = litres / 40 * 25 ml
+Enhancer Day 2 = litres / 40 * 10 ml
+Enhancer Day 3 = litres / 40 * 10 ml
+Conditioner    = litres * 0.125 ml   (5 ml per 40 litres)
+```
+
+All the constants live in `app/src/main/java/com/example/water_prep/logic/Formulas.kt`.
+
+## Tech
+
+- Kotlin and Jetpack Compose (Material 3)
+- WorkManager for the scheduled reminders
+- SharedPreferences for the saved calculation and reminder list
+- Min Android version: 12 (API 31)
+
+## Build and run
+
+Open the project in Android Studio and run the `app` configuration, or from the command line:
+
+```
+./gradlew testDebugUnitTest   # run unit tests
+./gradlew assembleDebug       # build a debug APK
+```
+
+Notification permission is requested the first time reminders are scheduled (Android 13+).
+
+## Project notes
+
+- The feature plan is in [`SPEC.md`](SPEC.md).
+- The visual design is intentionally plain for now; functionality came first.
