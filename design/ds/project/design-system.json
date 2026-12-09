@@ -1,0 +1,4 @@
+{"v":3,"layout":"files","createdOnFiles":{"v":1,"at":"2026-12-09T12:00:00Z"},"title":"Water Prep Icon","namespace":"WaterPrep","libraries":[],"sections":{},"groups":["Icons"],"assetGroups":{"Icons":{"name":"Icons","tile":"l","order":["ic_launcher_background.svg","ic_launcher_foreground.svg","ic_launcher_monochrome.svg"],"files":{
+"ic_launcher_background.svg":{"name":"ic_launcher_background.svg","blob":"0fb05a5ed7be23ee7d402be08ea363bc","size":353,"type":"image/svg+xml"},
+"ic_launcher_foreground.svg":{"name":"ic_launcher_foreground.svg","blob":"0bc19f7b5f00a5de308b59d81b670a8e","size":2440,"type":"image/svg+xml"},
+"ic_launcher_monochrome.svg":{"name":"ic_launcher_monochrome.svg","blob":"b9344fdd1b6e566aa77cc4d91c90d579","size":1299,"type":"image/svg+xml"}}}},"blobs":{},"docs":{"readme":"project/README.md","sections":[]},"lastChange":{"by":"Claude","at":"2026-12-09T12:00:00Z","via":"Claude Code","note":"Created adaptive icon system"}}

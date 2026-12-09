@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="640" height="240" viewBox="0 0 640 240">
+  <!-- Preview only (not for the app): the three layers composed under circle, squircle and rounded-square masks. -->
+  <rect width="640" height="240" fill="#F4F6F7"/>
+  <defs>
+    <clipPath id="circ"><circle cx="54" cy="54" r="54"/></clipPath>
+    <clipPath id="squ"><path d="M54 0 C94 0 108 14 108 54 C108 94 94 108 54 108 C14 108 0 94 0 54 C0 14 14 0 54 0 Z"/></clipPath>
+    <clipPath id="rnd"><rect width="108" height="108" rx="24"/></clipPath>
+  </defs>
+  <g transform="translate(36 40) scale(1.7)"><g clip-path="url(#circ)"><image href="ic_launcher_background.svg" width="108" height="108"/><image href="ic_launcher_foreground.svg" width="108" height="108"/></g></g>
+  <g transform="translate(236 40) scale(1.7)"><g clip-path="url(#squ)"><image href="ic_launcher_background.svg" width="108" height="108"/><image href="ic_launcher_foreground.svg" width="108" height="108"/></g></g>
+  <g transform="translate(436 40) scale(1.7)"><g clip-path="url(#rnd)"><image href="ic_launcher_background.svg" width="108" height="108"/><image href="ic_launcher_foreground.svg" width="108" height="108"/></g></g>
+</svg>
