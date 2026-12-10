@@ -100,7 +100,7 @@ class MainViewModelTest {
         vm.calculate()
         val state = vm.uiState.value
         assertNull(state.error)
-        assertEquals(239.85, state.result!!.litres, 0.005)
+        assertEquals(200.0, state.result!!.litres, 0.005)
         assertTrue(state.resultIsCurrent)
         assertEquals(1, submissions.saved.size)
         assertEquals(TankDimensions(100, 50, 40), submissions.saved[0].dimensions)

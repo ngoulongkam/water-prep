@@ -18,18 +18,17 @@ Everything works offline. No account, no internet access and no data leaves the 
 
 ## The maths
 
-Ported from my earlier version of this app:
-
 ```
-cubic feet  = (width / 30.48) * (length / 30.48) * (height / 30.48)
-gallons     = cubic feet * 7.47
-litres      = gallons * 4.54609
+litres  = width * length * height / 1000          (true volume, cm)
+gallons = litres / 3.785411784                    (US gallons)
 
 Enhancer Day 1 = litres / 40 * 25 ml
 Enhancer Day 2 = litres / 40 * 10 ml
 Enhancer Day 3 = litres / 40 * 10 ml
-Conditioner    = litres * 0.125 ml   (5 ml per 40 litres)
+Conditioner    = litres / 40 * 5 ml
 ```
+
+These follow the chemical instructions (per 40 litres of water). Example: 90 x 45 x 37 cm gives 149.85 L, 39.59 gal, Enhancer 93.66 / 37.46 / 37.46 ml and Conditioner 18.73 ml.
 
 All the constants live in `app/src/main/java/com/example/water_prep/domain/Formulas.kt`.
 
