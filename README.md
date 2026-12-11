@@ -1,4 +1,8 @@
-# Water Prep
+<p align="center">
+  <img src="app/src/main/res/mipmap-xxxhdpi/ic_launcher.webp" width="96" alt="Water Prep app icon">
+</p>
+
+<h1 align="center">Water Prep</h1>
 
 A small Android app that works out how much **Biological Enhancer** and **Water Conditioner** to add to a water tank when preparing it for our turtles.
 
@@ -13,6 +17,10 @@ This is a personal project for my own offline use. It was built with [Claude Cod
 3. **Reminds me to dose.** After adding the Day 1 dose, one tap schedules notifications for Day 2 and Day 3 at 8pm UK time (Europe/London, including daylight saving).
 4. **Shows and clears reminders.** A "Scheduled reminders" section lists what is coming up, with a button to clear them all.
 5. **Remembers the last calculation.** The last inputs and results are saved on the device and shown again the next time the app is opened.
+
+<p align="center">
+  <img src="design/app-screenshot.png" width="300" alt="Water Prep main screen showing tank inputs, calculated doses and scheduled reminders">
+</p>
 
 Everything works offline. No account, no internet access and no data leaves the phone.
 
